@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>I Love You</title>
+<style>
+  :root{
+    --bg: #fff6f4;
+    --bg2: #ffe9e4;
+    --rose: #e8546b;
+    --rose-dark: #c23a52;
+    --ink: #3a2b2e;
+    --gold: #f0a94e;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0; height:100%;
+    background: radial-gradient(circle at 50% 20%, var(--bg2), var(--bg) 70%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  .stage{
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* --- corazon armado con corazoncitos --- */
+  .heart-grid{
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 4px;
+    width: min(78vw, 380px);
+    margin-bottom: 8px;
+  }
+
+  .tiny-heart{
+    width: 100%;
+    aspect-ratio: 1;
+    opacity: 0;
+    transform: scale(0) rotate(-20deg);
+    animation: pop-in 0.5s cubic-bezier(.34,1.56,.64,1) forwards;
+    color: var(--rose);
+    filter: drop-shadow(0 2px 3px rgba(194,58,82,0.25));
+  }
+
+  .tiny-heart svg{ width:100%; height:100%; display:block; }
+
+  @keyframes pop-in{
+    to{ opacity:1; transform: scale(1) rotate(0deg); }
+  }
+
+  /* --- texto --- */
+  .love-text{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(20px, 5.2vw, 32px);
+    color: var(--rose-dark);
+    text-shadow: 0 2px 0 rgba(255,255,255,0.6);
+    opacity: 0;
+    letter-spacing: 0.5px;
+    text-align: center;
+    max-width: 90vw;
+    animation: rise-in 0.8s ease forwards;
+    animation-delay: 2.4s;
+  }
+
+  @keyframes rise-in{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  /* --- personaje --- */
+  .character{
+    position: relative;
+    margin-top: 18px;
+    opacity: 0;
+    animation: fade-in 0.3s ease forwards;
+    animation-delay: 2.6s;
+  }
+
+  @keyframes fade-in{ to{ opacity: 1; } }
+
+  .character svg{ width: 92px; height: 92px; display:block; overflow: visible; }
+
+  /* el trazo se dibuja solo: dasharray/dashoffset seteados por JS */
+  .draw-line{
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .draw-fill{
+    fill-opacity: 0;
+  }
+
+  .thrown-flower{
+    position: absolute;
+    left: 76px;
+    top: 6px;
+    width: 26px;
+    height: 26px;
+    opacity: 0;
+    animation: throw-flower 1.2s ease-out forwards;
+    animation-delay: 3.9s;
+  }
+
+  @keyframes throw-flower{
+    0%{ opacity: 0; transform: translate(0,0) scale(0.3) rotate(0deg); }
+    15%{ opacity: 1; }
+    100%{ opacity: 0; transform: translate(44px,-32px) scale(1.1) rotate(50deg); }
+  }
+
+  .bii{
+    position: absolute;
+    left: 94px;
+    top: -10px;
+    font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
+    font-size: 12px;
+    color: var(--rose-dark);
+    opacity: 0;
+    animation: bii-pop 1s ease forwards;
+    animation-delay: 4.2s;
+  }
+
+  @keyframes bii-pop{
+    0%{ opacity:0; transform: translateY(4px) scale(0.6); }
+    30%{ opacity:1; transform: translateY(0) scale(1.1); }
+    70%{ opacity:1; }
+    100%{ opacity:0; transform: translateY(-6px) scale(1); }
+  }
+
+  /* --- corazoncitos flotando de fondo --- */
+  .float-heart{
+    position: absolute;
+    bottom: -30px;
+    color: var(--rose);
+    opacity: 0.35;
+    animation: float-up linear infinite;
+  }
+
+  .float-heart svg{ width:100%; height:100%; display:block; }
+
+  @keyframes float-up{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10%{ opacity: 0.35; }
+    90%{ opacity: 0.2; }
+    100%{ transform: translateY(-110vh) translateX(var(--drift,20px)) rotate(25deg); opacity: 0; }
+  }
+
+  .replay{
+    position: absolute;
+    bottom: 22px;
+    background: var(--rose);
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0;
+    animation: fade-in 0.6s ease forwards;
+    animation-delay: 4.2s;
+    box-shadow: 0 4px 12px rgba(194,58,82,0.3);
+  }
+  .replay:hover{ background: var(--rose-dark); }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <div class="heart-grid" id="heartGrid"></div>
+
+  <div class="love-text">My Favorite Schizophrenic</div>
+
+  <div class="character">
+    <svg id="charSvg" viewBox="0 0 100 100" fill="none">
+      <circle class="draw-line" data-order="0" cx="50" cy="28" r="16" fill="#fff" stroke="#3a2b2e" stroke-width="3"/>
+      <circle class="draw-fill" data-order="1" cx="44" cy="26" r="1.6" fill="#3a2b2e" stroke="none"/>
+      <circle class="draw-fill" data-order="1" cx="56" cy="26" r="1.6" fill="#3a2b2e" stroke="none"/>
+      <path class="draw-line" data-order="2" d="M43 33 Q50 38 57 33" stroke="#3a2b2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <line class="draw-line" data-order="3" x1="50" y1="44" x2="50" y2="72" stroke="#3a2b2e" stroke-width="3" stroke-linecap="round"/>
+      <line class="draw-line" data-order="4" x1="50" y1="50" x2="34" y2="46" stroke="#3a2b2e" stroke-width="3" stroke-linecap="round"/>
+      <line class="draw-line" data-order="4" x1="50" y1="50" x2="70" y2="42" stroke="#3a2b2e" stroke-width="3" stroke-linecap="round"/>
+      <line class="draw-line" data-order="5" x1="50" y1="72" x2="38" y2="90" stroke="#3a2b2e" stroke-width="3" stroke-linecap="round"/>
+      <line class="draw-line" data-order="5" x1="50" y1="72" x2="62" y2="90" stroke="#3a2b2e" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="thrown-flower">
+      <svg viewBox="0 0 40 40">
+        <g transform="translate(20,20)">
+          <ellipse rx="7" ry="10" fill="#f5a3b5" transform="rotate(0)  translate(0,-9)"/>
+          <ellipse rx="7" ry="10" fill="#f5a3b5" transform="rotate(72) translate(0,-9)"/>
+          <ellipse rx="7" ry="10" fill="#f5a3b5" transform="rotate(144) translate(0,-9)"/>
+          <ellipse rx="7" ry="10" fill="#f5a3b5" transform="rotate(216) translate(0,-9)"/>
+          <ellipse rx="7" ry="10" fill="#f5a3b5" transform="rotate(288) translate(0,-9)"/>
+          <circle r="5.5" fill="var(--gold)"/>
+        </g>
+      </svg>
+    </div>
+    <div class="bii">biu</div>
+  </div>
+
+  <button class="replay" onclick="playAll()">Ver de nuevo</button>
+</div>
+
+<script>
+  const heartSVG = `<svg viewBox="0 0 32 29" fill="currentColor">
+      <path d="M16 29 C16 29 0 18.5 0 8.7 C0 2.6 5.2 0 9 0 C12 0 15 1.8 16 5 C17 1.8 20 0 23 0 C26.8 0 32 2.6 32 8.7 C32 18.5 16 29 16 29Z"/>
+    </svg>`;
+
+  // patron del corazon grande, 11 columnas x 10 filas (1 = corazon)
+  const pattern = [
+    "01100001100",
+    "11111011111",
+    "11111111111",
+    "11111111111",
+    "01111111110",
+    "01111111110",
+    "00111111100",
+    "00011111000",
+    "00001110000",
+    "00000100000",
+  ];
+
+  const grid = document.getElementById('heartGrid');
+  grid.style.gridTemplateRows = `repeat(${pattern.length}, 1fr)`;
+
+  let order = [];
+  pattern.forEach((row, r) => {
+    [...row].forEach((cell, c) => {
+      if(cell === '1'){
+        order.push({r, c});
+      }
+    });
+  });
+
+  function buildHeart(){
+    grid.innerHTML = '';
+    const cells = [];
+    pattern.forEach((row) => {
+      [...row].forEach((cell) => {
+        const div = document.createElement('div');
+        if(cell === '1'){
+          div.className = 'tiny-heart';
+          div.innerHTML = heartSVG;
+          cells.push(div);
+        } else {
+          div.style.visibility = 'hidden';
+          cells.push(div);
+        }
+        grid.appendChild(div);
+      });
+    });
+
+    // delay creciente segun distancia al centro para efecto "armado"
+    const centerR = 4.5, centerC = 5;
+    let i = 0;
+    pattern.forEach((row, r) => {
+      [...row].forEach((cell, c) => {
+        if(cell === '1'){
+          const dist = Math.hypot(r-centerR, c-centerC);
+          cells[i].style.animationDelay = (dist * 0.09) + 's';
+        }
+        i++;
+      });
+    });
+  }
+
+  function drawCharacter(){
+    const lines = document.querySelectorAll('#charSvg .draw-line');
+    const fills = document.querySelectorAll('#charSvg .draw-fill');
+
+    lines.forEach(el => {
+      const len = el.getTotalLength();
+      el.style.transition = 'none';
+      el.style.strokeDasharray = len;
+      el.style.strokeDashoffset = len;
+    });
+    fills.forEach(el => {
+      el.style.transition = 'none';
+      el.style.fillOpacity = 0;
+    });
+
+    // forzar reflow antes de animar
+    void document.getElementById('charSvg').getBoundingClientRect();
+
+    requestAnimationFrame(() => {
+      lines.forEach(el => {
+        const order = parseFloat(el.dataset.order);
+        const delay = 2.6 + order * 0.35;
+        el.style.transition = `stroke-dashoffset 0.5s ease ${delay}s`;
+        el.style.strokeDashoffset = 0;
+      });
+      fills.forEach(el => {
+        const order = parseFloat(el.dataset.order);
+        const delay = 2.6 + order * 0.35 + 0.15;
+        el.style.transition = `fill-opacity 0.3s ease ${delay}s`;
+        el.style.fillOpacity = 1;
+      });
+    });
+  }
+
+  function spawnFloaters(){
+    const stage = document.getElementById('stage');
+    document.querySelectorAll('.float-heart').forEach(e => e.remove());
+    for(let i=0; i<14; i++){
+      const el = document.createElement('div');
+      el.className = 'float-heart';
+      el.innerHTML = heartSVG;
+      const size = 10 + Math.random()*14;
+      el.style.width = size+'px';
+      el.style.height = size+'px';
+      el.style.left = (Math.random()*100)+'%';
+      el.style.setProperty('--drift', (Math.random()*60-30)+'px');
+      el.style.animationDuration = (6+Math.random()*6)+'s';
+      el.style.animationDelay = (Math.random()*6)+'s';
+      stage.appendChild(el);
+    }
+  }
+
+  function playAll(){
+    document.querySelectorAll('.love-text, .character, .replay').forEach(el=>{
+      el.style.animation = 'none';
+      void el.offsetWidth;
+    });
+    document.querySelector('.love-text').style.animation = 'rise-in 0.8s ease forwards 2.4s';
+    document.querySelector('.character').style.animation = 'fade-in 0.3s ease forwards 2.6s';
+    document.querySelector('.replay').style.animation = 'fade-in 0.6s ease forwards 4.6s';
+    document.querySelector('.thrown-flower').style.animation = 'none';
+    void document.querySelector('.thrown-flower').offsetWidth;
+    document.querySelector('.thrown-flower').style.animation = 'throw-flower 1.2s ease-out forwards 3.9s';
+    document.querySelector('.bii').style.animation = 'none';
+    void document.querySelector('.bii').offsetWidth;
+    document.querySelector('.bii').style.animation = 'bii-pop 1s ease forwards 4.2s';
+    buildHeart();
+    drawCharacter();
+  }
+
+  buildHeart();
+  drawCharacter();
+  spawnFloaters();
+</script>
+
+</body>
+</html>
